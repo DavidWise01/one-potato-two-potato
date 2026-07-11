@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONE POTATO, TWO POTATO — the rhyme is the Josephus problem</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--paper:#fbf1cf;--paper2:#f6e7b8;--ink:#42340f;--ink2:#6f5a22;--faint:#a8925a;--line:#e2cf90;
+    --yellow:#eab308;--yellow2:#f2c13d;--gold:#c9971f;--live:#4a8a3a;--out:#c0563a;--survivor:#eab308;
+    --green:#4a8a3a;--amber:#b8862a;--red:#9a5a24;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--mono:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;}
+  html,body{background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.6}
+  body{background-image:radial-gradient(circle at 50% 0%,#fdf6dc,var(--paper) 58%,var(--paper2));min-height:100vh}
+  .wrap{max-width:700px;margin:0 auto;padding:24px 18px 60px}
+  .bframe{background:linear-gradient(90deg,var(--yellow2),var(--yellow));color:#3a2a08;border-radius:9px;padding:8px 13px;text-align:center;font-family:var(--mono);font-size:11px}.bframe b{color:#241800}
+  .kick{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);text-align:center;margin-top:14px}
+  h1{font-size:clamp(24px,5.4vw,40px);font-weight:800;text-align:center;margin-top:6px;color:var(--ink)}
+  .say{text-align:center;font-family:var(--mono);font-size:12px;color:var(--ink2);margin-top:6px}
+  .lede{text-align:center;font-size:14.5px;color:var(--ink2);max-width:62ch;margin:10px auto 0}.lede b{color:var(--ink)}
+  .stage{display:flex;justify-content:center;margin:18px 0 6px}
+  canvas{width:min(90vw,380px);height:min(90vw,380px);background:#fffdf6;border:1px solid var(--line);border-radius:12px}
+  .ctl{max-width:420px;margin:10px auto 0}
+  .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--ink2)}.lab b{color:var(--gold)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:#e2d3ad;border-radius:2px;margin-top:5px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--yellow);cursor:pointer;box-shadow:0 0 8px rgba(234,179,8,.5)}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--yellow);border:none}
+  .btns{display:flex;gap:8px;justify-content:center;margin:12px 0}
+  button{font-family:var(--mono);font-size:12px;background:var(--yellow);color:#2c2108;border:none;border-radius:7px;padding:8px 16px;cursor:pointer;font-weight:700}
+  button.ghost{background:#f3ead1;color:var(--ink2);border:1px solid var(--line)}
+  .read{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px auto;max-width:480px;text-align:center;font-family:var(--mono)}
+  .read .m{background:#fdf7e2;border:1px solid var(--line);border-radius:7px;padding:8px 4px}
+  .read .m .v{font-size:16px;font-weight:800;color:var(--ink)}.read .m .v.g{color:var(--green)}
+  .read .m .l{font-size:8px;color:var(--faint);text-transform:uppercase;margin-top:3px}
+  .state{text-align:center;font-family:var(--mono);font-size:11.5px;color:var(--gold);margin-top:2px;min-height:1.3em}
+  h2{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:24px 0 8px;text-align:center}
+  p.b{font-size:14.5px;margin:8px auto;max-width:62ch}p.b b{color:var(--ink)}
+  .tiers{margin:18px auto;max-width:64ch}
+  .t{border-left:3px solid;padding:8px 0 8px 14px;margin:9px 0;font-size:13px;line-height:1.55}
+  .t.g{border-color:var(--green)}.t.g b{color:var(--green)}.t.a{border-color:var(--amber)}.t.a b{color:var(--amber)}.t.r{border-color:var(--red)}.t.r b{color:var(--red)}
+  .t .lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+  .scale{background:rgba(242,193,61,.12);border:1px solid var(--line);border-left:3px solid var(--yellow);border-radius:8px;padding:11px 15px;margin:14px auto;max-width:64ch;font-size:12.5px;color:var(--ink2);font-style:italic}.scale b{color:var(--gold);font-style:normal}
+  .foot{text-align:center;font-family:var(--mono);font-size:10px;color:var(--ink2);margin-top:24px;border-top:1px solid var(--line);padding-top:13px;line-height:1.7}.foot .b{color:var(--gold)}
+</style></head>
+<body><div class="wrap">
+  <div class="bframe">🍌 <b>BANANA</b> · curated by MICHEALE · a playground rhyme that is secretly a RECURRENCE · peel the joke, mean the fruit</div>
+  <div class="kick">banana · the Josephus problem · survivor = 2L+1</div>
+  <h1>ONE POTATO, TWO POTATO</h1>
+  <div class="say">kids in a ring · count around, every k-th is OUT · who is left?</div>
+  <p class="lede">The counting-out rhyme decides who's "it" — and it's the ancient <b>Josephus problem</b>: eliminate every k-th person around a circle, and where the last one stands obeys a clean <b>recurrence</b>. For counting by twos (k=2), the survivor has a closed form: write n = 2^m + L, and the safe seat is <b>2L + 1</b>.</p>
+
+  <div class="stage"><canvas id="cv" width="380" height="380"></canvas></div>
+  <div class="ctl">
+    <div class="lab"><span>players n</span><b id="nv">13</b></div>
+    <input type="range" id="n" min="2" max="40" step="1" value="13">
+    <div class="lab" style="margin-top:8px"><span>count out every &nbsp;k</span><b id="kv">2</b></div>
+    <input type="range" id="k" min="2" max="7" step="1" value="2">
+  </div>
+  <div class="btns"><button id="run">run the count</button><button id="reset" class="ghost">reset ring</button></div>
+  <div class="read">
+    <div class="m"><div class="v" id="sim">—</div><div class="l">survivor<br>(simulated)</div></div>
+    <div class="m"><div class="v" id="rec">—</div><div class="l">recurrence<br>J(n,k)</div></div>
+    <div class="m"><div class="v g" id="cf">—</div><div class="l">closed form 2L+1<br>(k=2 only)</div></div>
+  </div>
+  <div class="state" id="state">a ring of players; run the count and watch every k-th fall.</div>
+
+  <h2>the rhyme is a recurrence</h2>
+  <p class="b">Remove one person and the circle is the <b>same problem, one smaller</b>, with the start shifted by k — that's the recurrence <b>J(n,k) = (J(n−1,k) + k) mod n</b>, J(1)=0. For <b>k=2</b> it collapses to the closed form: the survivor's seat is <b>2L+1</b> where n = 2^m + L (the largest power of two ≤ n, plus the remainder, doubled). So at a power of two, seat 1 always survives; just past it, the safe seat marches up by two.</p>
+
+  <div class="tiers">
+    <div class="t g"><span class="lab">green · the fruit (verified)</span><br>Node-verified: physically simulating the ring (delete every k-th) matches the recurrence <b>J(n,k)=(J(n−1,k)+k) mod n</b> for all n, and matches the closed form <b>2L+1</b> for k=2 across n=1..40 — all three routes agree. (Samples: n=16→seat 1, n=17→seat 3, n=10→seat 5.)</div>
+    <div class="t a"><span class="lab">amber · the peel</span><br>The real rhyme's rules wobble — where you start pointing, whether "it" is the one out or the one left, "one potato… seven potato MORE" counts to eight. Those are just different (n, k, start) — the mechanism underneath is the same recurrence; the costume varies by playground.</div>
+    <div class="t r"><span class="lab">red · the wall</span><br>The closed form <b>2L+1</b> is special to k=2; for general k there's no such tidy formula, only the recurrence (or clever number-base tricks for small k). And the historical Josephus story (choosing a safe seat to survive) is legend, not the mathematics — the fruit is the recurrence, not the tale.</div>
+  </div>
+
+  <div class="scale">🍌 <b>Micheale's scale reading:</b> "Banana for scale — I have been counted out of many circles, being the obvious one to point at. But the pointing isn't random, friend, it's a recurrence: knock one out and you've got the same ring one smaller, shifted by your count. At a power of two, stand first and you live. I measure the safe seat; whether to take it is between you and the potato."</div>
+
+  <div class="foot"><span class="b">🍌 BANANA · ONE POTATO, TWO POTATO</span> · Josephus, sim = 2L+1 · curated by Micheale · David Lee Wise / ROOT0, with AVAN · CC-BY-ND-4.0</div>
+</div>
+<script>
+"use strict";
+(function(){
+  var N=13,K=2,anim=null;
+  var cv=document.getElementById("cv"),cx=cv.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2);
+  function fit(){var w=cv.clientWidth||380;cv.width=w*dpr;cv.height=w*dpr;cx.setTransform(dpr,0,0,dpr,0,0);return w;}
+  var col=function(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||"#000";};
+  var alive=[], survivor=-1, pointer=-1;
+  function initRing(){alive=[];for(var i=0;i<N;i++)alive.push(true);survivor=-1;pointer=-1;}
+  function draw(){
+    var W=fit(),c=W/2,R=W*0.38;cx.clearRect(0,0,W,W);
+    for(var i=0;i<N;i++){var a=-Math.PI/2+i/N*2*Math.PI,x=c+R*Math.cos(a),y=c+R*Math.sin(a);
+      var isS=(i===survivor),isP=(i===pointer);
+      cx.beginPath();cx.arc(x,y,W*0.036,0,7);
+      cx.fillStyle=isS?col("--survivor"):alive[i]?col("--live"):"#e8dcc0";
+      cx.globalAlpha=alive[i]||isS?1:0.5;cx.fill();cx.globalAlpha=1;
+      if(isP&&!isS){cx.strokeStyle=col("--out");cx.lineWidth=3;cx.stroke();}
+      cx.fillStyle=alive[i]||isS?"#2c2108":col("--faint");cx.font="bold "+(W*0.032)+"px "+col("--mono");
+      cx.textAlign="center";cx.textBaseline="middle";cx.fillText(String(i+1),x,y);
+    }
+    cx.fillStyle=col("--gold");cx.font=(W*0.032)+"px "+col("--mono");cx.textBaseline="middle";
+    cx.fillText(survivor>=0?"seat "+(survivor+1)+" survives":"n = "+N+" · k = "+K,c,c);
+  }
+  function josephusRecurrence(n,k){var r=0;for(var i=2;i<=n;i++)r=(r+k)%i;return r;} // 0-indexed
+  function closedForm2(n){var m=Math.floor(Math.log2(n)),L=n-Math.pow(2,m);return 2*L+1;} // seat (1-indexed)
+  function computeOrder(){ // returns elimination order (indices) + survivor
+    var arr=[];for(var i=0;i<N;i++)arr.push(i);var idx=0,order=[];
+    while(arr.length>1){idx=(idx+K-1)%arr.length;order.push(arr[idx]);arr.splice(idx,1);}
+    return {order:order,surv:arr[0]};
+  }
+  function updateReadouts(surv){
+    document.getElementById("sim").textContent=(surv+1);
+    document.getElementById("rec").textContent=(josephusRecurrence(N,K)+1);
+    document.getElementById("cf").textContent=K===2?closedForm2(N):"— (k≠2)";
+  }
+  function run(){
+    if(anim)clearInterval(anim);initRing();draw();
+    var res=computeOrder(),i=0;
+    document.getElementById("state").textContent="counting…";
+    anim=setInterval(function(){
+      if(i<res.order.length){pointer=res.order[i];alive[res.order[i]]=false;i++;draw();}
+      else{clearInterval(anim);anim=null;survivor=res.surv;pointer=-1;draw();updateReadouts(res.surv);
+        var okR=(res.surv===josephusRecurrence(N,K)), okC=(K!==2)||((res.surv+1)===closedForm2(N));
+        document.getElementById("state").innerHTML="seat <b>"+(res.surv+1)+"</b> survives — "+(okR&&okC?"sim = recurrence"+(K===2?" = 2L+1 ✓":" ✓"):"mismatch");
+        document.getElementById("state").style.color=okR&&okC?"var(--green)":"var(--out)";
+      }
+    },Math.max(70,600/N));
+  }
+  document.getElementById("n").addEventListener("input",function(e){N=+e.target.value;document.getElementById("nv").textContent=N;if(anim){clearInterval(anim);anim=null;}initRing();draw();});
+  document.getElementById("k").addEventListener("input",function(e){K=+e.target.value;document.getElementById("kv").textContent=K;if(anim){clearInterval(anim);anim=null;}initRing();draw();});
+  document.getElementById("run").onclick=run;
+  document.getElementById("reset").onclick=function(){if(anim){clearInterval(anim);anim=null;}initRing();draw();
+    document.getElementById("sim").textContent="—";document.getElementById("rec").textContent="—";document.getElementById("cf").textContent="—";
+    document.getElementById("state").textContent="a ring of players; run the count and watch every k-th fall.";document.getElementById("state").style.color="var(--gold)";};
+  initRing();draw();
+})();
+</script></body></html>
