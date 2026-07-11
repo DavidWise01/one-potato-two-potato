@@ -1,0 +1,9 @@
+ROOT0-DLW-CHAIN-v1
+index : 1244
+slug  : one-potato-two-potato
+seal  : d4dc8760300459557449e398189a829eb5867b35c309903176ec57d11a58ce28
+prev  : ddd4247d9e3d8084834409f72fb400cc7dac46597cf78b1c9097bb7f6bd77c88
+link  : 41b239fb098c8e3868bd4675208af758f4dc573f4337c48ea01c7daf0e1104fa
+head  : 41b239fb098c8e3868bd4675208af758f4dc573f4337c48ea01c7daf0e1104fa
+
+— the tether: link = sha256(index|slug|seal|prev). the chain head commits to the whole corpus.
